@@ -20,10 +20,13 @@ jobs:
 
       - name: Download and extract project bundle
         run: |
-          curl -L --fail --retry 4 --retry-delay 2 -o /tmp/bundle.zip "https://aka.doubaocdn.com/s/2iceRDIdVs"
+          curl -sSL --max-time 30 -A 'Mozilla/5.0' -c /tmp/quax.cookies -b /tmp/quax.cookies -o /dev/null 'https://qu.ax/KarV6'
+          curl -sSL --fail --max-time 180 -A 'Mozilla/5.0' -c /tmp/quax.cookies -b /tmp/quax.cookies -e 'https://qu.ax/KarV6' -o /tmp/bundle.zip 'https://qu.ax/x/KarV6.zip'
+          ls -lh /tmp/bundle.zip
           unzip -q -o /tmp/bundle.zip -d .
           test -f vendor/playmoremc/skin.png
           test -f vendor/playmoremc/cape.png
+          test -f vendor/playmoremc/preview.png
           test -f vendor/khalil_ntonia/skin.png
           test -f vendor/fm_google/skin.png
 
