@@ -1,0 +1,38 @@
+name: Import project bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and extract project bundle
+        run: |
+          curl -L --fail --retry 4 --retry-delay 2 -o /tmp/bundle.zip "https://aka.doubaocdn.com/s/2iceRDIdVs"
+          unzip -q -o /tmp/bundle.zip -d .
+          test -f vendor/playmoremc/skin.png
+          test -f vendor/playmoremc/cape.png
+          test -f vendor/khalil_ntonia/skin.png
+          test -f vendor/fm_google/skin.png
+
+      - name: Commit imported files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/import.yml
+          git add -A
+          git status --short | head -80
+          git commit -m "feat: add mc-skin-atelier app, screenshots and vendor skin pack"
+          git push origin HEAD:main
