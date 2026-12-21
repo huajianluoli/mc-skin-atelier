@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "library": "mc-skin-atelier/vendor",
+  "generatedAt": "2026-12-21T03:06:47Z",
+  "source": {
+    "profiles": "PlayerDB",
+    "textures": "https://textures.minecraft.net"
+  },
+  "players": [
+    {
+      "id": "playmoremc",
+      "username": "PlayMoreMC",
+      "uuid": "6a355572-6c9c-4a37-8009-56542ce68509",
+      "model": "slim",
+      "modelLabel": "Slim 细臂",
+      "modelSource": "metadata",
+      "armWidth": 3,
+      "styleDoc": "vendor/playmoremc/style.md",
+      "summary": "奶油金发、白色与淡紫色天使系裙装，马卡龙粉彩星点披风",
+      "skin": {
+        "file": "vendor/playmoremc/skin.png",
+        "width": 64,
+        "height": 64,
+        "bytes": 3397,
+        "sha256": "35b924e5408b198fcae5c58fd4127039ea043c6f6684ab3d0af3d9e6c966bf20",
+        "sourceUrl": "https://textures.minecraft.net/texture/35b924e5408b198fcae5c58fd4127039ea043c6f6684ab3d0af3d9e6c966bf20"
+      },
+      "cape": {
+        "file": "vendor/playmoremc/cape.png",
+        "width": 64,
+        "height": 32,
+        "bytes": 1188,
+        "sha256": "a91edf44989b415a12dc0599e7fbb2e07295ad82d351ec601249bb63668709a3",
+        "sourceUrl": "https://textures.minecraft.net/texture/7c418dfbd37412a55e9f1425c9807a591ad10cf71b1edb576a587be9114c277f",
+        "type": "cape"
+      },
+      "elytraTexture": null,
+      "preview": {
+        "file": "vendor/playmoremc/preview.png",
+        "width": 1200,
+        "height": 1600,
+        "bytes": 106103,
+        "sha256": "afd9910ee558609f5d5875478313b79c3173819c2bbfdb9f45cf985589c4e746",
+        "view": "hero-45deg",
+        "pose": "idle",
+        "background": "transparent"
+      },
+      "profileSource": "PlayerDB 档案",
+      "fetchedAt": "2026-12-21T03:06:45.918Z"
+    },
+    {
+      "id": "khalil_ntonia",
+      "username": "Khalil_ntonia",
+      "uuid": "e1f0a334-98cc-460c-b8fe-808ad2da328d",
+      "model": "slim",
+      "modelLabel": "Slim 细臂",
+      "modelSource": "metadata",
+      "armWidth": 3,
+      "styleDoc": "vendor/khalil_ntonia/style.md",
+      "summary": "深紫褐色长发、棕色宽松开衫、灰色格裙的暗色学院风",
+      "skin": {
+        "file": "vendor/khalil_ntonia/skin.png",
+        "width": 64,
+        "height": 64,
+        "bytes": 1338,
+        "sha256": "a20ec09b67d682a60605b0112e91861bd5dffa461fe80e52a096ec5f6a4afd76",
+        "sourceUrl": "https://textures.minecraft.net/texture/a20ec09b67d682a60605b0112e91861bd5dffa461fe80e52a096ec5f6a4afd76"
+      },
+      "cape": null,
+      "elytraTexture": null,
+      "preview": {
+        "file": "vendor/khalil_ntonia/preview.png",
+        "width": 1200,
+        "height": 1600,
+        "bytes": 93053,
+        "sha256": "3fd0e62d345b4be82e961ea703c050d4283c567b5650a63f392e76debf12513b",
+        "view": "hero-45deg",
+        "pose": "idle",
+        "background": "transparent"
+      },
+      "profileSource": "PlayerDB 档案",
+      "fetchedAt": "2026-12-21T03:06:46.510Z"
+    },
+    {
+      "id": "fm_google",
+      "username": "Fm_Google",
+      "uuid": "feb14c28-0a02-41e9-840b-510a16815c2d",
+      "model": "slim",
+      "modelLabel": "Slim 细臂",
+      "modelSource": "metadata",
+      "armWidth": 3,
+      "styleDoc": "vendor/fm_google/style.md",
+      "summary": "黑发红色挑染、米色风衣配红领带、紫色格裙的学院风",
+      "skin": {
+        "file": "vendor/fm_google/skin.png",
+        "width": 64,
+        "height": 64,
+        "bytes": 1457,
+        "sha256": "6071960e03254b451a63cb6d2da2dab422a5eee79db2540259364d0ed467f350",
+        "sourceUrl": "https://textures.minecraft.net/texture/6071960e03254b451a63cb6d2da2dab422a5eee79db2540259364d0ed467f350"
+      },
+      "cape": null,
+      "elytraTexture": null,
+      "preview": {
+        "file": "vendor/fm_google/preview.png",
+        "width": 1200,
+        "height": 1600,
+        "bytes": 95993,
+        "sha256": "4c68961d0e41ad21e8de287a5f14d898ce689509290fc6b70b786a9af4bd0b30",
+        "view": "hero-45deg",
+        "pose": "idle",
+        "background": "transparent"
+      },
+      "profileSource": "PlayerDB 档案",
+      "fetchedAt": "2026-12-21T03:06:47.051Z"
+    }
+  ],
+  "stats": {
+    "players": 3,
+    "skins": 3,
+    "capes": 1,
+    "previews": 3
+  }
+}

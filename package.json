@@ -1,0 +1,25 @@
+{
+  "name": "mc-skin-atelier",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minecraft 皮肤查询与 3D 渲染工作台",
+  "main": "server/server.js",
+  "scripts": {
+    "start": "node server/server.js",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node server/server.js",
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:responsive": "node scripts/responsive-check.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "pngjs": "^7.0.0",
+    "skinview3d": "^3.4.2",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

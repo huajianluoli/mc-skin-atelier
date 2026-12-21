@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="方块衣橱 Skin Atelier — 输入 Minecraft Java 玩家名，查询皮肤、披风与细臂模型，支持 3D 预览和 PNG 导出。">
+  <meta name="theme-color" content="#10201d">
+  <title>方块衣橱 · Skin Atelier</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="方块衣橱首页">
+      <span class="brand-mark" aria-hidden="true">
+        <span class="pix px-1"></span><span class="pix px-2"></span>
+        <span class="pix px-3"></span><span class="pix px-4"></span>
+        <span class="pix px-5"></span><span class="pix px-6"></span>
+        <span class="pix px-7"></span><span class="pix px-8"></span>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-en">SKIN ATELIER</span>
+        <span class="brand-cn">方块衣橱</span>
+      </span>
+    </a>
+    <div class="topbar-right">
+      <span class="meta-pill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 7v10L12 21l7.5-4V7L12 3Z"/><path d="m4.8 7.2 7.2 4 7.2-4M12 11.2V21"/></svg>
+        JAVA EDITION · 1.8+
+      </span>
+      <span class="online-pill" id="onlinePill"><i></i><span id="onlineText">本地服务在线</span></span>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ───────────── 左侧：查询与档案 ───────────── -->
+    <aside class="panel lookup-panel" aria-label="玩家查询">
+      <section class="lookup-hero">
+        <div class="eyebrow"><span>01</span> PLAYER LOOKUP</div>
+        <h1>找到他的<br><span class="marker">方块皮肤。</span></h1>
+        <p class="lede">输入正版 Java 玩家名，读取官方皮肤、披风与手臂模型，在 3D 舞台里自由端详。</p>
+
+        <form id="searchForm" novalidate autocomplete="off">
+          <div class="field-label-row">
+            <label for="playerInput">玩家名称</label>
+            <span id="inputHint">3–16 位字母、数字或下划线</span>
+          </div>
+          <div class="search-box" id="searchBox">
+            <span class="search-at" aria-hidden="true">@</span>
+            <input id="playerInput" name="player" type="text" inputmode="text" maxlength="16"
+                   placeholder="输入玩家名" spellcheck="false" autocapitalize="off" aria-describedby="inputHint">
+            <button type="submit" class="search-btn" id="searchBtn">
+              <span class="search-btn-label">查询</span>
+              <svg class="search-btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+
+        <div class="quick-picks" aria-label="示例玩家">
+          <span class="quick-label">试试</span>
+          <button type="button" class="quick-chip" data-name="PlayMoreMC">PlayMoreMC</button>
+          <button type="button" class="quick-chip" data-name="Notch">Notch</button>
+          <button type="button" class="quick-chip" data-name="Dream">Dream</button>
+        </div>
+      </section>
+
+      <div class="error-banner" id="errorBanner" role="alert" hidden>
+        <span class="error-icon" aria-hidden="true">!</span>
+        <div>
+          <strong id="errorTitle">查询失败</strong>
+          <p id="errorMessage"></p>
+        </div>
+        <button type="button" class="error-close" id="errorClose" aria-label="关闭提示">×</button>
+      </div>
+
+      <section class="identity-card" id="identityCard" aria-live="polite">
+        <div class="identity-head">
+          <span class="eyebrow small"><span class="mono">PROFILE</span> · 玩家档案</span>
+          <span class="sync-status" id="syncStatus"><i></i> 等待查询</span>
+        </div>
+
+        <div class="identity-main">
+          <div class="avatar-frame" aria-hidden="true">
+            <canvas id="avatarCanvas" width="8" height="8"></canvas>
+            <span class="avatar-corner"></span>
+          </div>
+          <div class="identity-text">
+            <div class="name-row">
+              <h2 id="playerName">—</h2>
+              <span class="verified-badge" id="verifiedBadge" title="Mojang 公开档案" hidden>正版</span>
+            </div>
+            <button type="button" class="uuid-row" id="copyUuidBtn" disabled title="点击复制 UUID">
+              <span class="uuid-label">UUID</span>
+              <code id="uuidText">查询后显示公开档案编号</code>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="10" height="10" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            </button>
+            <div class="badge-row" id="badgeRow">
+              <span class="badge is-muted" id="modelBadge">模型待识别</span>
+              <span class="badge is-muted" id="capeBadge">披风待检测</span>
+            </div>
+          </div>
+        </div>
+
+        <dl class="stat-grid">
+          <div>
+            <dt>模型风格</dt>
+            <dd id="statModel">—</dd>
+          </div>
+          <div>
+            <dt>贴图尺寸</dt>
+            <dd id="statSkinSize">—</dd>
+          </div>
+          <div>
+            <dt>数据来源</dt>
+            <dd id="statSource">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <p class="panel-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 2.9 7.7 7 10 4.1-2.3 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        仅读取公开档案，不在服务器保存玩家数据。
+      </p>
+    </aside>
+
+    <!-- ───────────── 中间：3D 舞台 ───────────── -->
+    <section class="stage-column" aria-label="3D 皮肤预览">
+      <div class="stage-card" id="stageCard">
+        <div class="stage-head">
+          <div class="stage-title">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            <span class="mono">3D PREVIEW</span>
+            <span class="title-slash">/</span>
+            <strong id="stageName">等待查询</strong>
+          </div>
+          <div class="stage-actions">
+            <button type="button" class="ghost-btn" id="autoRotateBtn" aria-pressed="false" title="开启自动旋转">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.1L4 9"/><path d="M4 4v5h5M4 13a8 8 0 0 0 14.6 4.1L20 15"/><path d="M20 20v-5h-5"/></svg>
+              <span>自动旋转</span>
+            </button>
+            <div class="export-wrap" id="exportWrap">
+              <button type="button" class="primary-btn" id="exportBtn" aria-haspopup="true" aria-expanded="false" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+                <span>导出 PNG</span>
+                <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9 5 5 5-5"/></svg>
+              </button>
+              <div class="export-menu" id="exportMenu" role="menu" hidden>
+                <div class="export-menu-title">选择导出内容</div>
+                <button type="button" class="export-item" role="menuitem" data-export="render">
+                  <span class="export-item-icon is-lime">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.6"/><path d="m5 17 5-5 3.5 3.5L16 13l4 4"/></svg>
+                  </span>
+                  <span><strong>透明底角色图</strong><small>1200 × 1600 · 当前姿态与视角</small></span>
+                </button>
+                <button type="button" class="export-item" role="menuitem" data-export="skin">
+                  <span class="export-item-icon is-orange">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16"/></svg>
+                  </span>
+                  <span><strong>原始皮肤 PNG</strong><small id="exportSkinSub">原版 64 × 64 贴图</small></span>
+                </button>
+                <button type="button" class="export-item" role="menuitem" data-export="cape" id="exportCapeItem">
+                  <span class="export-item-icon is-blue">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l2 16H5L7 4Z"/><path d="M9 4v16M15 4v16"/></svg>
+                  </span>
+                  <span><strong>披风贴图 PNG</strong><small id="exportCapeSub">该玩家未装备披风</small></span>
+                </button>
+                <div class="export-menu-foot">角色图会保留当前旋转角度、姿态与背饰</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="viewer-zone" id="viewerZone">
+          <div class="stage-backdrop" aria-hidden="true">
+            <div class="backdrop-word">SKIN</div>
+            <div class="backdrop-grid"></div>
+            <div class="orbit orbit-a"></div>
+            <div class="orbit orbit-b"></div>
+            <div class="floor-glow"></div>
+            <div class="floor-ring"></div>
+            <div class="floor-shadow"></div>
+            <span class="float-cube cube-a"></span>
+            <span class="float-cube cube-b"></span>
+            <span class="float-cube cube-c"></span>
+            <span class="float-cube cube-d"></span>
+          </div>
+
+          <canvas id="skinCanvas" aria-label="Minecraft 玩家 3D 模型预览"></canvas>
+
+          <div class="viewer-topline">
+            <span class="live-pill"><i></i> LIVE RENDER</span>
+            <div class="spec-pill">
+              <span>MODEL <b id="specModel">—</b></span>
+              <i></i>
+              <span>BACK <b id="specBack">—</b></span>
+            </div>
+          </div>
+
+          <div class="view-rail" role="group" aria-label="视角预设">
+            <button type="button" class="view-btn" data-view="front" aria-label="正面视角" data-tip="正面">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="10" rx="1.5"/><path d="M8 15v4h8v-4M7 8H4v7h3M17 8h3v7h-3"/></svg>
+              <span>正</span>
+            </button>
+            <button type="button" class="view-btn" data-view="back" aria-label="背面视角" data-tip="背面 · 看披风">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l2 10H7L9 4Z"/><path d="M9 14v5h6v-5M4 19h16"/></svg>
+              <span>背</span>
+            </button>
+            <button type="button" class="view-btn" data-view="side" aria-label="侧面视角" data-tip="侧面">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="5" width="8" height="10" rx="1.5"/><path d="M10 15v5h4v-5M11 9h2"/></svg>
+              <span>侧</span>
+            </button>
+            <span class="rail-divider"></span>
+            <button type="button" class="view-btn is-active" data-view="hero" aria-label="四分之三视角" data-tip="立体 45°">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 7 4v10l-7 4-7-4V7l7-4Z"/><path d="m5 7 7 4 7-4M12 11v10"/></svg>
+              <span>45°</span>
+            </button>
+          </div>
+
+          <div class="drag-hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 6v4"/></svg>
+            <span>拖动旋转 · 滚轮缩放</span>
+          </div>
+
+          <div class="viewer-signature" id="viewerSignature">
+            <span class="sig-label">NOW VIEWING</span>
+            <strong id="sigName">—</strong>
+          </div>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-cube" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <strong id="emptyTitle">舞台还空着</strong>
+            <p id="emptyDesc">在左侧输入一个玩家名，<br>把 TA 的方块形象请上来。</p>
+          </div>
+
+          <div class="loading-overlay" id="loadingOverlay" hidden>
+            <div class="pixel-loader" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <strong id="loadingTitle">正在读取玩家档案</strong>
+            <p id="loadingSub">连接 Mojang 与贴图服务器…</p>
+          </div>
+        </div>
+
+        <div class="control-dock">
+          <div class="control-group">
+            <span class="control-label">姿态 <em>POSE</em></span>
+            <div class="segmented" id="poseControl" role="group" aria-label="动作姿态">
+              <button type="button" class="seg-btn is-active" data-pose="idle">站立</button>
+              <button type="button" class="seg-btn" data-pose="walk">行走</button>
+              <button type="button" class="seg-btn" data-pose="run">奔跑</button>
+              <button type="button" class="seg-btn" data-pose="fly" title="展开鞘翅的飞行姿态">飞行</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">背饰 <em>BACK</em></span>
+            <div class="segmented" id="equipControl" role="group" aria-label="背饰形态">
+              <button type="button" class="seg-btn is-active" data-equip="cape">披风</button>
+              <button type="button" class="seg-btn" data-equip="elytra">鞘翅</button>
+              <button type="button" class="seg-btn" data-equip="none">隐藏</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">手臂 <em>ARMS</em></span>
+            <div class="segmented" id="modelControl" role="group" aria-label="手臂模型">
+              <button type="button" class="seg-btn" data-model="classic">经典</button>
+              <button type="button" class="seg-btn is-active" data-model="slim">细臂</button>
+            </div>
+          </div>
+
+          <button type="button" class="outer-toggle is-on" id="outerToggle" aria-pressed="true" title="显示或隐藏皮肤外层">
+            <span class="outer-icon" aria-hidden="true"><i></i><i></i></span>
+            <span class="outer-copy"><small>LAYER</small><strong>外层</strong></span>
+            <span class="switch"><i></i></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="understage-row">
+        <span><b>TIP</b> 切到「背面」可以完整查看披风；选择「鞘翅」会自动切换飞行姿态并展开双翼。</span>
+        <span class="engine-credit">POWERED BY <b>skinview3d</b> + three.js</span>
+      </div>
+    </section>
+
+    <!-- ───────────── 右侧：贴图素材 ───────────── -->
+    <aside class="panel assets-panel" aria-label="贴图素材">
+      <div class="assets-head">
+        <div>
+          <div class="eyebrow"><span>02</span> TEXTURE DRAWER</div>
+          <h3>贴图素材</h3>
+        </div>
+        <span class="asset-count" id="assetCount">0 / 2</span>
+      </div>
+
+      <section class="asset-card" id="skinCard">
+        <div class="asset-head">
+          <div>
+            <span class="kicker">SKIN · 皮肤贴图</span>
+            <h4>原版角色贴图</h4>
+          </div>
+          <button type="button" class="icon-btn" id="downloadSkinBtn" aria-label="下载原始皮肤 PNG" title="下载原始皮肤 PNG" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>
+          </button>
+        </div>
+        <div class="texture-stage checker" id="skinTextureStage">
+          <img id="skinPreview" alt="玩家原始皮肤贴图" width="64" height="64" hidden>
+          <div class="texture-empty" id="skinPreviewEmpty"><span>?</span><small>等待皮肤贴图</small></div>
+          <span class="stamp stamp-lime" id="skinModelStamp" hidden>SLIM</span>
+        </div>
+        <div class="asset-meta-row">
+          <span id="skinMetaSize">—</span>
+          <span id="skinMetaType">PNG · RGBA</span>
+        </div>
+        <div class="palette-row">
+          <span class="palette-label">提取色板</span>
+          <div class="palette" id="palette">
+            <i style="--c:#d9d6ca"></i><i style="--c:#b9b4a4"></i><i style="--c:#8e8b80"></i><i style="--c:#625f56"></i><i style="--c:#3b3933"></i><i style="--c:#1b1a17"></i>
+          </div>
+        </div>
+      </section>
+
+      <section class="asset-card cape-card" id="capeCard">
+        <div class="asset-head">
+          <div>
+            <span class="kicker">CAPE · 披风贴图</span>
+            <h4>背饰与鞘翅纹理</h4>
+          </div>
+          <button type="button" class="icon-btn" id="downloadCapeBtn" aria-label="下载披风 PNG" title="下载披风 PNG" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M8 11l4 4 4-4M5 20h14"/></svg>
+          </button>
+        </div>
+        <div class="texture-stage cape-stage checker" id="capeTextureStage">
+          <img id="capePreview" alt="玩家披风贴图" width="64" height="32" hidden>
+          <div class="texture-empty" id="capePreviewEmpty"><span>∅</span><small>该玩家未装备披风</small></div>
+          <span class="stamp stamp-orange" id="capeStamp" hidden>CAPE</span>
+        </div>
+        <div class="asset-meta-row">
+          <span id="capeMetaSize">未检测到披风</span>
+          <span id="capeMetaType">PNG · RGBA</span>
+        </div>
+        <div class="cape-shortcuts">
+          <button type="button" class="soft-btn" id="shortcutCape" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l2 10H7L9 4ZM9 14v5h6v-5"/></svg>
+            背面看披风
+          </button>
+          <button type="button" class="soft-btn" id="shortcutElytra" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-3 0-7 2-8 6 3 1 6 0 8-3M12 5c3 0 7 2 8 6-3 1-6 0-8-3M12 5v14"/></svg>
+            展开鞘翅
+          </button>
+        </div>
+      </section>
+
+      <div class="tip-card">
+        <div class="tip-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4L12 3Z"/></svg>
+        </div>
+        <div>
+          <strong>关于鞘翅形态</strong>
+          <p>鞘翅沿用披风贴图中的 10 × 20 翼面区域；若档案包含独立鞘翅贴图，会优先使用它。</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="page-footer">
+    <span>SKIN ATELIER <i>/</i> 方块衣橱</span>
+    <span class="footer-mid">非 Mojang 官方工具 · 仅供皮肤预览与学习</span>
+    <span>LOCAL RENDER <i>·</i> ZERO UPLOAD</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot"></span>
+    <span id="toastText">已复制</span>
+  </div>
+
+  <script src="/vendor/app.js" defer></script>
+</body>
+</html>
