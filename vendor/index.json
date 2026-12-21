@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "library": "mc-skin-atelier/vendor",
-  "generatedAt": "2026-12-21T03:06:47Z",
+  "generatedAt": "2026-12-21T03:41:00Z",
   "source": {
-    "profiles": "PlayerDB",
+    "profiles": "Mojang official profile (PlayerDB fallback)",
     "textures": "https://textures.minecraft.net"
   },
   "players": [
@@ -39,14 +39,15 @@
         "file": "vendor/playmoremc/preview.png",
         "width": 1200,
         "height": 1600,
-        "bytes": 106103,
-        "sha256": "afd9910ee558609f5d5875478313b79c3173819c2bbfdb9f45cf985589c4e746",
+        "bytes": 106704,
+        "sha256": "abe3a7b73d823d5a2def9a8c1a587f7200f96d689270db0daf78ee2c920d76fd",
         "view": "hero-45deg",
         "pose": "idle",
-        "background": "transparent"
+        "background": "transparent",
+        "outfit": "cape"
       },
-      "profileSource": "PlayerDB 档案",
-      "fetchedAt": "2026-12-21T03:06:45.918Z"
+      "profileSource": "Mojang 官方档案",
+      "fetchedAt": "2026-12-21T03:41:20.395Z"
     },
     {
       "id": "khalil_ntonia",
@@ -57,7 +58,7 @@
       "modelSource": "metadata",
       "armWidth": 3,
       "styleDoc": "vendor/khalil_ntonia/style.md",
-      "summary": "深紫褐色长发、棕色宽松开衫、灰色格裙的暗色学院风",
+      "summary": "深紫褐色长发、棕色宽松开衫、灰色格裙的暗色学院风，炭黑底青绿/洋红像素披风",
       "skin": {
         "file": "vendor/khalil_ntonia/skin.png",
         "width": 64,
@@ -66,20 +67,29 @@
         "sha256": "a20ec09b67d682a60605b0112e91861bd5dffa461fe80e52a096ec5f6a4afd76",
         "sourceUrl": "https://textures.minecraft.net/texture/a20ec09b67d682a60605b0112e91861bd5dffa461fe80e52a096ec5f6a4afd76"
       },
-      "cape": null,
+      "cape": {
+        "file": "vendor/khalil_ntonia/cape.png",
+        "width": 64,
+        "height": 32,
+        "bytes": 926,
+        "sha256": "77065df71efe39771d3af4832ed62803c551772cc2f78e744d52822ae949f6c6",
+        "sourceUrl": "https://textures.minecraft.net/texture/569b7f2a1d00d26f30efe3f9ab9ac817b1e6d35f4f3cfb0324ef2d328223d350",
+        "type": "cape"
+      },
       "elytraTexture": null,
       "preview": {
         "file": "vendor/khalil_ntonia/preview.png",
         "width": 1200,
         "height": 1600,
-        "bytes": 93053,
-        "sha256": "3fd0e62d345b4be82e961ea703c050d4283c567b5650a63f392e76debf12513b",
+        "bytes": 95713,
+        "sha256": "971495ffdd2570b3b5c39e06dceb42b46ca1c7572eb1beff4df4e29e1b0347da",
         "view": "hero-45deg",
         "pose": "idle",
-        "background": "transparent"
+        "background": "transparent",
+        "outfit": "cape"
       },
-      "profileSource": "PlayerDB 档案",
-      "fetchedAt": "2026-12-21T03:06:46.510Z"
+      "profileSource": "Mojang 官方档案",
+      "fetchedAt": "2026-12-21T03:41:21.362Z"
     },
     {
       "id": "fm_google",
@@ -90,7 +100,7 @@
       "modelSource": "metadata",
       "armWidth": 3,
       "styleDoc": "vendor/fm_google/style.md",
-      "summary": "黑发红色挑染、米色风衣配红领带、紫色格裙的学院风",
+      "summary": "黑发红色挑染、米色风衣配红领带、紫色格裙的学院风，暗红底红金像素披风",
       "skin": {
         "file": "vendor/fm_google/skin.png",
         "width": 64,
@@ -99,26 +109,35 @@
         "sha256": "6071960e03254b451a63cb6d2da2dab422a5eee79db2540259364d0ed467f350",
         "sourceUrl": "https://textures.minecraft.net/texture/6071960e03254b451a63cb6d2da2dab422a5eee79db2540259364d0ed467f350"
       },
-      "cape": null,
+      "cape": {
+        "file": "vendor/fm_google/cape.png",
+        "width": 64,
+        "height": 32,
+        "bytes": 797,
+        "sha256": "36c98d675068807a423e25444336ef118aae9d4983b57ff9de236b1737ef8d1e",
+        "sourceUrl": "https://textures.minecraft.net/texture/bb384a1079b9a6f2811520c7991b6e8150d02e5a96457e44509e30822f72f38e",
+        "type": "cape"
+      },
       "elytraTexture": null,
       "preview": {
         "file": "vendor/fm_google/preview.png",
         "width": 1200,
         "height": 1600,
-        "bytes": 95993,
-        "sha256": "4c68961d0e41ad21e8de287a5f14d898ce689509290fc6b70b786a9af4bd0b30",
+        "bytes": 95786,
+        "sha256": "4f20317986f9bf5a831b1fb4ddbc31bdb83fc8c3411fa5d943e865ff93d16f7d",
         "view": "hero-45deg",
         "pose": "idle",
-        "background": "transparent"
+        "background": "transparent",
+        "outfit": "cape"
       },
-      "profileSource": "PlayerDB 档案",
-      "fetchedAt": "2026-12-21T03:06:47.051Z"
+      "profileSource": "Mojang 官方档案",
+      "fetchedAt": "2026-12-21T03:41:22.737Z"
     }
   ],
   "stats": {
     "players": 3,
     "skins": 3,
-    "capes": 1,
+    "capes": 3,
     "previews": 3
   }
 }

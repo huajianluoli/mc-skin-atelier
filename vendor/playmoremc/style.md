@@ -9,7 +9,7 @@
 | 皮肤贴图 | `skin.png` · 64×64 RGBA · 3397 B · 现代 64×64 格式 |
 | 披风贴图 | `cape.png` · 64×32 RGBA · 1188 B · 已装备 |
 | 独立鞘翅贴图 | 无。渲染鞘翅时取披风贴图中的 10×20 翼面区域展开双翼 |
-| 档案来源 | PlayerDB（贴图源为 Mojang `textures.minecraft.net`） |
+| 档案来源 | Mojang 官方档案（贴图源为 Mojang `textures.minecraft.net`） |
 
 ## 主色板
 

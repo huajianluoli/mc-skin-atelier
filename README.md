@@ -20,7 +20,7 @@ npm run dev       # 打包并启动一步到位
 
 ## 功能
 
-- **玩家查询**：并行请求 Mojang 官方档案与 PlayerDB，取先返回的有效结果，支持 UUID、正版账号与更名后的当前档案；档案缓存 10 分钟。
+- **玩家查询**：并行请求 Mojang 官方档案与 PlayerDB，**优先采用 Mojang 官方档案**，PlayerDB 仅作回退（避免 PlayerDB 缓存过期时漏掉新装备的披风）；支持 UUID、正版账号与更名后的当前档案；档案缓存 10 分钟。
 - **皮肤与披风**：展示原始皮肤 PNG、披风 PNG 的尺寸、文件大小和像素色板；没有披风的玩家会显示空状态。
 - **模型识别**：优先读取官方纹理元数据里的 `slim` 标记，缺失时按皮肤未使用像素推断 Slim / Classic，兼容 64×32 经典皮肤、64×64 现代皮肤与 HD 皮肤。
 - **真 3D 预览**：基于开源 `skinview3d`（three.js）渲染玩家模型、披风、鞘翅与外层；支持拖动旋转、滚轮缩放、自动旋转、正面/背面/侧面/45° 视角，站立/行走/奔跑/飞行姿态，以及经典/细臂手臂模型切换。
@@ -34,7 +34,7 @@ npm run dev       # 打包并启动一步到位
 | --- | --- | --- |
 | GET | `/api/health` | 服务健康检查 |
 | GET | `/api/player/:name` 或 `/api/player?name=...` | 返回玩家 UUID、名称、皮肤/披风/鞘翅贴图地址、模型样式、来源等 |
-| GET | `/api/texture?url=...` | 仅允许白名单 HTTPS 图片来源的图片代理（统一 HTTPS、校验 PNG、缓存 24 小时） |
+| GET | `/api/texture?url=...` | 仅允许白名单 HTTPS 图片来源的图片代理（统一 HTTPS、按 PNG 魔数校验真实格式，兼容 `application/octet-stream` 响应头，缓存 24 小时） |
 
 玩家档案与图片都由后端代理获取，浏览器端不直连外部接口，避免 CORS 与混合内容问题。
 
@@ -50,7 +50,7 @@ public/assets/          字体与 favicon
 scripts/build.mjs       esbuild 构建脚本
 scripts/e2e.mjs         端到端测试（Playwright + 软件 WebGL），生成截图与导出验证图
 scripts/responsive-check.mjs  1440 / 1024 / 390 三档响应式检查
-screenshots/            PlayMoreMC 与 Notch 的实际页面截图
+screenshots/            PlayMoreMC、Khalil_ntonia、Fm_Google 与 Notch 的实际页面截图
 exports/                PlayMoreMC 的透明底角色图、鞘翅图、皮肤与披风 PNG
 vendor/                 玩家皮肤素材包：PlayMoreMC、Khalil_ntonia、Fm_Google 的皮肤、样式说明、披风与 3D 预览
 ```
@@ -62,15 +62,15 @@ vendor/                 玩家皮肤素材包：PlayMoreMC、Khalil_ntonia、Fm_
 | 玩家 | 模型样式 | 皮肤 | 披风 | 预览 |
 | --- | --- | --- | --- | --- |
 | PlayMoreMC | Slim 细臂 | 64×64 | 64×32 马卡龙粉彩披风 | `vendor/playmoremc/preview.png` |
-| Khalil_ntonia | Slim 细臂 | 64×64 | 未装备 | `vendor/khalil_ntonia/preview.png` |
-| Fm_Google | Slim 细臂 | 64×64 | 未装备 | `vendor/fm_google/preview.png` |
+| Khalil_ntonia | Slim 细臂 | 64×64 | 64×32 炭黑底青绿/洋红像素披风 | `vendor/khalil_ntonia/preview.png` |
+| Fm_Google | Slim 细臂 | 64×64 | 64×32 暗红底红金像素披风 | `vendor/fm_google/preview.png` |
 
 详细说明、色板与校验值见 [`vendor/README.md`](vendor/README.md)。
 
 ## 测试
 
 ```bash
-npm run test:e2e          # 35 项端到端断言，要求服务已在 5050 端口运行
+npm run test:e2e          # 37 项端到端断言，要求服务已在 5050 端口运行
 npm run test:responsive   # 三种视口，无横向溢出/PAGE ERROR 即通过
 ```
 
@@ -82,7 +82,7 @@ npm run test:responsive   # 三种视口，无横向溢出/PAGE ERROR 即通过
 
 ## 数据来源与声明
 
-- 玩家档案：Mojang API（`api.mojang.com` / `sessionserver.mojang.com`）与 PlayerDB（`playerdb.co`）。
-- 贴图：Mojang 官方纹理服务器 `textures.minecraft.net`。
+- 玩家档案：Mojang API（`api.mojang.com` / `sessionserver.mojang.com`）为主，PlayerDB（`playerdb.co`）仅在 Mojang 不可用时回退。
+- 贴图：Mojang 官方纹理服务器 `textures.minecraft.net`（部分披风纹理以 `application/octet-stream` 返回，后端按 PNG 魔数验证并缓存）。
 - 3D 模型与披风/鞘翅几何来自 `skinview3d` 与 `three.js`。
 - 本项目为非官方工具，仅用于皮肤预览与学习，与 Mojang / Microsoft 无关；只读取公开档案，不保存玩家数据。

@@ -159,6 +159,18 @@ try {
   check("左栏无滚动溢出", layoutInfo.lookup.scrollH <= layoutInfo.lookup.clientH + 1, `${layoutInfo.lookup.scrollH}/${layoutInfo.lookup.clientH}`);
   check("右栏无滚动溢出", layoutInfo.assets.scrollH <= layoutInfo.assets.clientH + 1, `${layoutInfo.assets.scrollH}/${layoutInfo.assets.clientH}`);
 
+  // 0) 回归：官方档案已装备披风时，不能因为另一个档案源响应更快或缓存较旧而漏掉
+  for (const friend of ["Khalil_ntonia", "Fm_Google"]) {
+    const apiResponse = await fetch(`${BASE}/api/player/${friend}`);
+    const payload = await apiResponse.json().catch(() => null);
+    const profile = payload?.data;
+    check(
+      `${friend} 官方披风已识别`,
+      apiResponse.ok && payload?.ok && profile?.source === "Mojang" && profile?.textures?.cape === true && profile?.cape?.width === 64 && profile?.cape?.height === 32,
+      `status=${apiResponse.status} source=${profile?.source} cape=${JSON.stringify(profile?.cape && { w: profile.cape.width, h: profile.cape.height })}`,
+    );
+  }
+
   await page.screenshot({ path: path.join(SHOTS, "01-PlayMoreMC-home.png") });
   console.log("Saved 01-PlayMoreMC-home.png");
 

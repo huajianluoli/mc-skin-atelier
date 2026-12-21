@@ -14,6 +14,7 @@ const PLAYER_TTL_MS = 10 * 60 * 1000;
 const TEXTURE_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 240;
 const MAX_TEXTURE_BYTES = 6 * 1024 * 1024;
+const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 const ALLOWED_TEXTURE_HOSTS = new Set([
   'textures.minecraft.net',
@@ -234,38 +235,25 @@ async function fromMojang(username) {
 
 async function resolveProfileOnce(username) {
   const tasks = [fromMojang(username), fromPlayerDb(username)];
-  const errors = [];
-  // Whichever valid source responds first wins; if one says 404, still wait for the other.
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    let finished = 0;
-    for (const task of tasks) {
-      task
-        .then((profile) => {
-          finished += 1;
-          if (!settled) {
-            settled = true;
-            resolve(profile);
-          }
-        })
-        .catch((error) => {
-          finished += 1;
-          errors.push(error);
-          if (finished === tasks.length && !settled) {
-            settled = true;
-            const notFound = errors.find((e) => e instanceof AppError && e.code === 'PLAYER_NOT_FOUND');
-            const informative = errors.find((e) => e instanceof AppError && e.code !== 'PLAYER_NOT_FOUND');
-            if (notFound) reject(notFound);
-            else if (informative) reject(informative);
-            else reject(new AppError(502, 'UPSTREAM_ERROR', '所有玩家档案源暂时不可用，请稍后再试'));
-          }
-        });
-    }
-  });
+  const results = await Promise.allSettled(tasks);
+  const profiles = results.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+  // The official Mojang profile is authoritative. PlayerDB can stay stale for
+  // a while (for example reporting no cape after a player has equipped one),
+  // so never let a faster PlayerDB response override a valid official one.
+  const official = profiles.find((profile) => profile.source === 'Mojang');
+  if (official) return official;
+  if (profiles.length) return profiles[0];
+
+  const errors = results.filter((r) => r.status === 'rejected').map((r) => r.reason);
+  const notFound = errors.find((e) => e instanceof AppError && e.code === 'PLAYER_NOT_FOUND');
+  const informative = errors.find((e) => e instanceof AppError && e.code !== 'PLAYER_NOT_FOUND');
+  if (notFound) throw notFound;
+  if (informative) throw informative;
+  throw new AppError(502, 'UPSTREAM_ERROR', '所有玩家档案源暂时不可用，请稍后再试');
 }
 
 // Both upstreams can occasionally hiccup at the same moment (rate limits,
-// transient DNS/TLS errors). Retry the whole race once before giving up, but
+// transient DNS/TLS errors). Retry the whole lookup once before giving up, but
 // never retry a definitive "player does not exist" answer.
 async function resolveProfile(username) {
   try {
@@ -341,7 +329,8 @@ async function downloadTexture(rawUrl) {
     throw new AppError(502, 'TEXTURE_FETCH_FAILED', `贴图源返回 ${response.status}`);
   }
   const type = (response.headers.get('content-type') || '').toLowerCase();
-  if (type && !type.startsWith('image/')) {
+  const isAllowedType = !type || type.startsWith('image/') || type.startsWith('application/octet-stream') || type.startsWith('binary/octet-stream');
+  if (!isAllowedType) {
     throw new AppError(502, 'TEXTURE_NOT_IMAGE', '远程资源不是图片');
   }
   const lengthHint = Number(response.headers.get('content-length') || 0);
@@ -352,8 +341,14 @@ async function downloadTexture(rawUrl) {
   if (arrayBuffer.byteLength > MAX_TEXTURE_BYTES) {
     throw new AppError(413, 'TEXTURE_TOO_LARGE', '贴图文件过大');
   }
+  const buffer = Buffer.from(arrayBuffer);
+  // Some cape textures are served as application/octet-stream, so verify the
+  // actual PNG signature instead of trusting only the Content-Type header.
+  if (buffer.length < 8 || !buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
+    throw new AppError(502, 'TEXTURE_NOT_IMAGE', '远程资源不是有效的 PNG 图片');
+  }
   const result = {
-    buffer: Buffer.from(arrayBuffer),
+    buffer,
     contentType: type.startsWith('image/') ? type : 'image/png',
     url,
   };
