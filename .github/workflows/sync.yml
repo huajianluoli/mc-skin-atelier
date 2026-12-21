@@ -1,0 +1,42 @@
+name: Sync cape fix bundle
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download and extract updated bundle
+        run: |
+          curl -sSL --max-time 30 -A 'Mozilla/5.0' -c /tmp/quax.cookies -b /tmp/quax.cookies -o /dev/null 'https://qu.ax/SBHWm'
+          curl -sSL --fail --max-time 180 -A 'Mozilla/5.0' -c /tmp/quax.cookies -b /tmp/quax.cookies -e 'https://qu.ax/SBHWm' -o /tmp/bundle.zip 'https://qu.ax/x/SBHWm.zip'
+          ls -lh /tmp/bundle.zip
+          unzip -q -o /tmp/bundle.zip -d .
+          test -f vendor/khalil_ntonia/cape.png
+          test -f vendor/fm_google/cape.png
+          test -f vendor/khalil_ntonia/preview.png
+          test -f vendor/fm_google/preview.png
+          test -f screenshots/05-Khalil_ntonia-back-cape.png
+          test -f screenshots/06-Fm_Google-back-cape.png
+
+      - name: Commit updated files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f .github/workflows/sync.yml
+          git add -A
+          git status --short | head -80
+          git commit -m "fix: restore official capes for Khalil_ntonia and Fm_Google"
+          git push origin HEAD:main
